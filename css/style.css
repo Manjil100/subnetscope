@@ -88,6 +88,7 @@ code, .mono { font-family: var(--mono); }
 .brand-mark .link { stroke: var(--net); stroke-width: 2; fill: none; }
 
 .tabs {
+  position: relative;
   display: flex;
   gap: 4px;
   padding: 4px;
@@ -97,6 +98,8 @@ code, .mono { font-family: var(--mono); }
   margin-left: auto;
 }
 .tab {
+  position: relative;
+  z-index: 1;
   font: 500 0.9rem var(--sans);
   color: var(--muted);
   background: none;
@@ -107,7 +110,24 @@ code, .mono { font-family: var(--mono); }
   transition: color 0.15s, background 0.15s;
 }
 .tab:hover { color: var(--text); }
-.tab.is-active { color: var(--bg); background: var(--net); }
+.tab.is-active { color: var(--bg); }
+
+/* The highlight is one element that glides to the active tab, instead of each
+   tab switching its own background on and off. */
+.tab-pill {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  height: calc(100% - 8px);
+  width: 0;
+  border-radius: 8px;
+  background: var(--net);
+  transform: translateX(0);
+  transition:
+    transform 0.42s cubic-bezier(0.3, 1.35, 0.5, 1),
+    width 0.42s cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+.tabs.no-anim .tab-pill { transition: none; }
 .tab:focus-visible { outline: 2px solid var(--net); outline-offset: 2px; }
 
 .gh-link {
@@ -541,4 +561,5 @@ table.data td.name { font-family: var(--sans); font-weight: 500; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
+  .tab-pill { transition: none; }
 }

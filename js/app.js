@@ -86,12 +86,29 @@
 
   /* ================= tabs ================= */
 
+  const tabsEl = $('.tabs');
+  const pill = $('.tab-pill');
+
+  /** Slide the highlight pill under the active tab. */
+  function movePill(animate = true) {
+    const active = $('.tab.is-active');
+    if (!active) return;
+    if (!animate) tabsEl.classList.add('no-anim');
+    pill.style.width = `${active.offsetWidth}px`;
+    pill.style.transform = `translateX(${active.offsetLeft}px)`;
+    if (!animate) {
+      pill.offsetWidth; // apply the jump before re-enabling transitions
+      tabsEl.classList.remove('no-anim');
+    }
+  }
+
   function showTab(name) {
     $$('.tab').forEach((t) => {
       const on = t.dataset.tab === name;
       t.classList.toggle('is-active', on);
       t.setAttribute('aria-selected', on);
     });
+    movePill();
     $$('.panel').forEach((p) => (p.hidden = p.id !== `panel-${name}`));
     if (name === 'vlsm' && !vlsmTouched) {
       el.vlsmBase.value = state.result ? `${ipStr(state.result.network)}/${state.result.prefix}` : el.vlsmBase.value;
@@ -290,7 +307,10 @@
   let resizeTimer;
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => state.result && renderMap(), 150);
+    resizeTimer = setTimeout(() => {
+      if (state.result) renderMap();
+      movePill(false);
+    }, 150);
   });
 
   function renderWorking() {
@@ -574,6 +594,8 @@ ${line('  =', r.broadcast, r.prefix >= 31 ? 'Last address' : 'Broadcast address'
     update({ writeHash: false });
     renderReqRows();
     renderVlsm();
+    movePill(false);
+    if (document.fonts) document.fonts.ready.then(() => movePill(false));
   }
 
   window.addEventListener('hashchange', () => {
