@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SubnetScope — IPv4 Subnet Calculator &amp; VLSM Planner</title>
+  <meta name="description" content="Visual IPv4 subnet calculator: network and broadcast addresses, usable hosts, binary breakdown, subnet splitting and a VLSM planner. Runs entirely in your browser." />
+  <meta name="theme-color" content="#0a0e13" />
+  <meta property="og:title" content="SubnetScope — IPv4 subnetting, visualised" />
+  <meta property="og:description" content="Subnet calculator, binary view, subnet splitter and VLSM planner in one page." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0e13'/%3E%3Ccircle cx='16' cy='8' r='3.5' fill='%233ee6c1'/%3E%3Ccircle cx='8' cy='23' r='3.5' fill='%23ffb547'/%3E%3Ccircle cx='24' cy='23' r='3.5' fill='%23ffb547'/%3E%3Cpath d='M16 11.5 9.5 20M16 11.5 22.5 20' stroke='%233ee6c1' stroke-width='2'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="SubnetScope home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="8" r="3.5" class="node-net" />
+        <circle cx="8" cy="23" r="3.5" class="node-host" />
+        <circle cx="24" cy="23" r="3.5" class="node-host" />
+        <path d="M16 11.5 9.5 20M16 11.5 22.5 20" class="link" />
+      </svg>
+      <span>Subnet<b>Scope</b></span>
+    </a>
+    <nav class="tabs" role="tablist" aria-label="Tools">
+      <button class="tab is-active" role="tab" aria-selected="true" aria-controls="panel-calc" id="tab-calc" data-tab="calc">Calculator</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="panel-split" id="tab-split" data-tab="split">Split</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="panel-vlsm" id="tab-vlsm" data-tab="vlsm">VLSM planner</button>
+    </nav>
+    <a class="gh-link" href="https://github.com/Manjil100/subnetscope" target="_blank" rel="noopener" aria-label="Source code on GitHub">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      <span>Source</span>
+    </a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>IPv4 subnetting, <span class="accent">visualised.</span></h1>
+      <p class="lede">Type any address. See the network, the hosts, and every bit that decides them.</p>
+
+      <form class="ip-form" id="ip-form" autocomplete="off" novalidate>
+        <label for="ip-input" class="sr-only">IPv4 address with prefix or subnet mask</label>
+        <div class="ip-field" id="ip-field">
+          <span class="prompt" aria-hidden="true">$</span>
+          <input id="ip-input" type="text" spellcheck="false" inputmode="decimal"
+                 placeholder="192.168.10.0/26" value="192.168.10.0/26"
+                 aria-describedby="ip-hint ip-error" />
+          <span class="field-status" id="field-status" aria-hidden="true"></span>
+        </div>
+        <p class="hint" id="ip-hint">Accepts <code>10.0.0.5/22</code>, <code>10.0.0.5 255.255.252.0</code> or a bare address.</p>
+        <p class="error" id="ip-error" role="alert"></p>
+      </form>
+
+      <div class="examples" aria-label="Examples">
+        <span>Try</span>
+        <button type="button" data-example="192.168.1.0/24">192.168.1.0/24</button>
+        <button type="button" data-example="172.16.5.130/27">172.16.5.130/27</button>
+        <button type="button" data-example="10.0.0.0 255.255.252.0">10.0.0.0 255.255.252.0</button>
+        <button type="button" data-example="10.1.1.0/31">10.1.1.0/31</button>
+        <button type="button" data-example="100.72.14.9/10">100.72.14.9/10</button>
+      </div>
+    </section>
+
+    <!-- ================= CALCULATOR ================= -->
+    <section class="panel" id="panel-calc" role="tabpanel" aria-labelledby="tab-calc">
+      <div class="summary" id="summary" aria-live="polite"></div>
+
+      <div class="stats" id="stats"></div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Binary breakdown</h2>
+          <div class="legend">
+            <span><i class="sw sw-net"></i>Network bits</span>
+            <span><i class="sw sw-host"></i>Host bits</span>
+          </div>
+        </div>
+        <div class="binary-wrap">
+          <div class="binary" id="binary"></div>
+        </div>
+        <div class="slider-row">
+          <label for="prefix-slider">Prefix length</label>
+          <input type="range" id="prefix-slider" min="0" max="32" step="1" value="26" />
+          <output id="prefix-out" for="prefix-slider">/26</output>
+        </div>
+        <p class="slider-help">Drag the slider to move the boundary between network and host bits, and watch every value above update.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 id="map-title">Address map</h2>
+          <span class="muted small" id="map-caption"></span>
+        </div>
+        <div class="addr-map" id="addr-map"></div>
+      </div>
+
+      <details class="card working">
+        <summary><h2>Show the working</h2><span class="muted small">How the router actually calculates it</span></summary>
+        <div id="working"></div>
+      </details>
+    </section>
+
+    <!-- ================= SPLIT ================= -->
+    <section class="panel" id="panel-split" role="tabpanel" aria-labelledby="tab-split" hidden>
+      <div class="card">
+        <div class="card-head">
+          <h2>Split <span class="mono accent" id="split-base"></span> into equal subnets</h2>
+        </div>
+        <div class="split-controls">
+          <label for="split-prefix">New prefix</label>
+          <select id="split-prefix"></select>
+          <p class="muted" id="split-summary"></p>
+          <button type="button" class="btn ghost" id="split-csv">Export CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data" id="split-table">
+            <thead>
+              <tr><th>#</th><th>Subnet</th><th>Usable range</th><th>Broadcast</th><th class="num">Hosts</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="muted small" id="split-note"></p>
+      </div>
+    </section>
+
+    <!-- ================= VLSM ================= -->
+    <section class="panel" id="panel-vlsm" role="tabpanel" aria-labelledby="tab-vlsm" hidden>
+      <div class="card">
+        <div class="card-head">
+          <h2>VLSM requirements</h2>
+          <button type="button" class="btn ghost small" id="vlsm-example">Load example</button>
+        </div>
+        <div class="req-layout">
+          <div class="req-side">
+            <label class="field-label" for="vlsm-base">Address block to divide</label>
+            <input class="text-input mono" id="vlsm-base" type="text" spellcheck="false" value="192.168.10.0/24" />
+            <label class="check">
+              <input type="checkbox" id="vlsm-p2p" />
+              <span>Use /31 for 2-host point-to-point links (RFC 3021)</span>
+            </label>
+            <p class="muted small">Variable Length Subnet Masking gives each subnet only the size it needs. Subnets are allocated largest first, which keeps every block aligned on its own boundary and leaves the free space in one tidy run.</p>
+          </div>
+          <div class="req-main">
+            <div class="req-head" aria-hidden="true"><span>Subnet name</span><span>Hosts needed</span><span></span></div>
+            <div id="req-list"></div>
+            <button type="button" class="btn ghost add-row" id="vlsm-add">+ Add subnet</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Allocation</h2>
+          <button type="button" class="btn ghost small" id="vlsm-csv">Export CSV</button>
+        </div>
+        <div id="vlsm-output" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Runs entirely in your browser — nothing you type is sent anywhere.</p>
+    <p>Built by <a href="https://github.com/Manjil100" target="_blank" rel="noopener">Manjil Khatiwoda</a></p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/subnet.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
