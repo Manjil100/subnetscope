@@ -2,7 +2,7 @@
 
 **IPv4 subnetting, visualised.** A subnet calculator, binary breakdown, subnet splitter and VLSM planner in one page. It runs entirely in the browser: no frameworks, no backend, and nothing you type leaves your machine.
 
-**Live demo:** _coming soon_
+**Live demo:** [subnetscope.vercel.app](https://subnetscope.vercel.app)
 
 ![SubnetScope calculator view](docs/screenshot.jpg)
 
