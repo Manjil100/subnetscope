@@ -87,7 +87,7 @@ HTML, CSS and vanilla JavaScript (ES2020). No dependencies.
 
 ## Author
 
-**Manjil Khatiwoda** · [github.com/Manjil100](https://github.com/Manjil100)
+**Manjil Khatiwada** · [github.com/Manjil100](https://github.com/Manjil100)
 
 ## Licence
 
